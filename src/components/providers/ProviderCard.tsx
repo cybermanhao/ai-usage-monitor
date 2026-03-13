@@ -9,12 +9,15 @@ interface ProviderCardProps {
 }
 
 export function ProviderCard({ title, status, isExpanded, onToggle, children }: ProviderCardProps) {
+  const contentId = `provider-content-${title.toLowerCase().replace(/\s+/g, '-')}`;
+
   return (
     <div className="card" style={{ marginTop: 16 }}>
-    <button
+      <button
         type="button"
         onClick={onToggle}
         aria-expanded={isExpanded}
+        aria-controls={contentId}
         style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -26,6 +29,13 @@ export function ProviderCard({ title, status, isExpanded, onToggle, children }: 
           border: 'none',
           textAlign: 'left',
           fontFamily: 'inherit',
+        }}
+        onFocus={(e) => {
+          e.currentTarget.style.outline = '2px solid var(--accent-blue)';
+          e.currentTarget.style.outlineOffset = '2px';
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.outline = 'none';
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -43,7 +53,7 @@ export function ProviderCard({ title, status, isExpanded, onToggle, children }: 
           )}
         </div>
       </button>
-      {isExpanded && <div style={{ paddingBottom: 12 }}>{children}</div>}
+      {isExpanded && <div id={contentId} style={{ paddingBottom: 12 }}>{children}</div>}
     </div>
   );
 }
