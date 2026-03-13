@@ -11,14 +11,21 @@ interface ProviderCardProps {
 export function ProviderCard({ title, status, isExpanded, onToggle, children }: ProviderCardProps) {
   return (
     <div className="card" style={{ marginTop: 16 }}>
-      <div
+    <button
+        type="button"
         onClick={onToggle}
+        aria-expanded={isExpanded}
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           cursor: 'pointer',
           padding: '12px 0',
+          width: '100%',
+          background: 'none',
+          border: 'none',
+          textAlign: 'left',
+          fontFamily: 'inherit',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -35,7 +42,7 @@ export function ProviderCard({ title, status, isExpanded, onToggle, children }: 
             </span>
           )}
         </div>
-      </div>
+      </button>
       {isExpanded && <div style={{ paddingBottom: 12 }}>{children}</div>}
     </div>
   );
