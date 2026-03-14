@@ -97,6 +97,15 @@ export async function exportWallpaper(outputPath: string): Promise<string> {
   return invoke('export_wallpaper', { outputPath });
 }
 
+// Multi-session management
+export async function loadSessionsFromFile(): Promise<string[]> {
+  return invoke('load_sessions_from_file');
+}
+
+export async function switchSession(name: string): Promise<ClaudeSession> {
+  return invoke('switch_session', { name });
+}
+
 export async function getSteamWorkshopPath(): Promise<string | null> {
   return invoke('get_steam_workshop_path');
 }

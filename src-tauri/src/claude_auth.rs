@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
 use crate::chrome_cookie::{fetch_session_info, fetch_usage_with_key};
@@ -116,4 +116,69 @@ pub async fn logout_claude(
     *state.lock().await = None;
     let _ = app.emit("claude-auth-logout", ());
     Ok(())
+}
+
+// ── Session 文件管理 ─────────────────────────────────────────────────────────
+
+use std::collections::HashMap;
+use tokio::fs;
+
+/// 从 JSON 文件加载多个 session
+#[tauri::command]
+pub async fn load_sessions_from_file(app: AppHandle) -> Result<Vec<String>, String> {
+    let config_dir = app.path().app_data_dir().map_err(|e: tauri::Error| e.to_string())?;
+    let sessions_file = config_dir.join("sessions.json");
+
+    if !sessions_file.exists() {
+        return Ok(vec![]);
+    }
+
+    let content: String = fs::read_to_string(&sessions_file)
+        .await
+        .map_err(|e| format!("Failed to read sessions file: {}", e))?;
+
+    let sessions: HashMap<String, String> = serde_json::from_str(&content)
+        .map_err(|e| format!("Invalid sessions JSON: {}", e))?;
+
+    Ok(sessions.keys().cloned().collect())
+}
+
+/// 使用指定名称的 session
+#[tauri::command]
+pub async fn switch_session(
+    app: AppHandle,
+    state: tauri::State<'_, ClaudeAuthState>,
+    name: String,
+) -> Result<ClaudeSession, String> {
+    let config_dir = app.path().app_data_dir().map_err(|e: tauri::Error| e.to_string())?;
+    let sessions_file = config_dir.join("sessions.json");
+
+    if !sessions_file.exists() {
+        return Err("sessions.json not found. Export sessions from browser extension.".to_string());
+    }
+
+    let content: String = fs::read_to_string(&sessions_file)
+        .await
+        .map_err(|e| format!("Failed to read sessions file: {}", e))?;
+
+    let sessions: HashMap<String, String> = serde_json::from_str(&content)
+        .map_err(|e| format!("Invalid sessions JSON: {}", e))?;
+
+    let session_key = sessions
+        .get(&name)
+        .ok_or_else(|| format!("Session '{}' not found", name))?
+        .clone();
+
+    // Fetch session info and set as current
+    let (email, org_id) = fetch_session_info(&session_key).await?;
+    let session = ClaudeSession { org_id, email, session_key };
+    *state.lock().await = Some(session.clone());
+
+    let _ = app.emit("claude-auth-success", &session);
+
+    Ok(ClaudeSession {
+        org_id: session.org_id,
+        email: session.email,
+        session_key: String::new(),
+    })
 }

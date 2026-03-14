@@ -17,8 +17,8 @@ use tauri::{
 };
 
 use claude_auth::{
-    fetch_claude_plan_usage, get_claude_session, import_session_key, logout_claude,
-    open_claude_ai, ClaudeAuthState,
+    fetch_claude_plan_usage, get_claude_session, import_session_key, load_sessions_from_file,
+    logout_claude, open_claude_ai, switch_session, ClaudeAuthState,
 };
 use commands::{
     add_api_key, delete_api_key, export_wallpaper, fetch_all_usage, fetch_coding_plan_remain,
@@ -122,6 +122,9 @@ pub fn run() {
             get_claude_session,
             logout_claude,
             fetch_claude_plan_usage,
+            // 多 session 管理
+            load_sessions_from_file,
+            switch_session,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

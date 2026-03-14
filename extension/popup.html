@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 280px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+    }
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #252525;
+      color: #fff;
+      font-size: 13px;
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary {
+      background: #00a86b;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #00c77b;
+    }
+    .btn-primary:disabled {
+      background: #444;
+      cursor: not-allowed;
+    }
+    .btn-danger {
+      background: #dc3545;
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-secondary {
+      background: #444;
+      color: #fff;
+    }
+    .session-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      background: #252525;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .session-name {
+      font-size: 14px;
+    }
+    .empty {
+      color: #666;
+      font-size: 13px;
+      text-align: center;
+      padding: 20px;
+    }
+    .error {
+      color: #dc3545;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .success {
+      color: #00a86b;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    #currentEmail {
+      padding: 8px;
+      background: #252525;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #00a86b;
+      margin-bottom: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h3>Claude Session Manager</h3>
+
+  <div id="currentEmail"></div>
+
+  <p class="hint">Click "Add Current Session" to save the currently logged in account.</p>
+
+  <div class="input-group">
+    <input type="text" id="sessionName" placeholder="Account name (optional)">
+    <button class="btn-primary" id="addBtn">Add Current Session</button>
+  </div>
+
+  <div id="message"></div>
+
+  <ul class="session-list" id="sessionList"></ul>
+
+  <div style="margin-top: 16px; border-top: 1px solid #333; padding-top: 12px;">
+    <button class="btn-secondary" id="exportBtn" style="width: 100%;">Export to JSON</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
