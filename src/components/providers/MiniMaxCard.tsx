@@ -3,38 +3,29 @@ import type { CodingPlanRemain } from '../../types';
 import { fetchCodingPlanRemain } from '../../services/tauri';
 
 interface MiniMaxCardProps {
+  hasApiKey?: boolean;
   onNavigateToSettings?: () => void;
 }
 
-export function MiniMaxCard({ onNavigateToSettings }: MiniMaxCardProps) {
+export function MiniMaxCard({ hasApiKey, onNavigateToSettings }: MiniMaxCardProps) {
   const [data, setData] = useState<CodingPlanRemain | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [hasKey, setHasKey] = useState<boolean | null>(null);
 
   useEffect(() => {
-    checkKeyAndLoad();
-  }, []);
+    if (hasApiKey) {
+      loadData();
+    }
+  }, [hasApiKey]);
 
-  async function checkKeyAndLoad() {
+  async function loadData() {
     setLoading(true);
     setError(null);
-
     try {
-      // Try to fetch coding plan data - this will fail if no API key
       const result = await fetchCodingPlanRemain();
       setData(result);
-      setHasKey(true);
     } catch (e) {
-      const errMsg = String(e).toLowerCase();
-      // If error related to missing API key or authorization, show not configured
-      if (errMsg.includes('api key') || errMsg.includes('not configured') || errMsg.includes('unauthorized') || errMsg.includes('401')) {
-        setHasKey(false);
-      } else {
-        // Some other error - might have a key but API failed
-        setHasKey(true);
-        setError(String(e));
-      }
+      setError(String(e));
     } finally {
       setLoading(false);
     }
@@ -46,7 +37,6 @@ export function MiniMaxCard({ onNavigateToSettings }: MiniMaxCardProps) {
     try {
       const result = await fetchCodingPlanRemain();
       setData(result);
-      setHasKey(true);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -55,7 +45,7 @@ export function MiniMaxCard({ onNavigateToSettings }: MiniMaxCardProps) {
   }
 
   // Not configured state
-  if (hasKey === false && !loading) {
+  if (!hasApiKey && !loading) {
     return (
       <div className="card">
         <h3 style={{ margin: '0 0 16px 0' }}>MiniMax Coding Plan</h3>
