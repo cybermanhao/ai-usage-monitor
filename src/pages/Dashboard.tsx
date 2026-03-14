@@ -123,85 +123,9 @@ export function Dashboard() {
     return stats?.hasData ? 'connected' : 'disconnected';
   };
 
-  // Render inline content for Anthropic API
-  const renderAnthropicContent = () => {
-    const stats = getProviderStats('anthropic');
-    if (!stats) return null;
-
-    return (
-      <div>
-        {error && <div className="error" style={{ marginBottom: 10 }}>Error: {error}</div>}
-
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 16
-        }}>
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 600 }}>
-              {loading ? '...' : formatNumber(stats.totalTokens)}
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {stats.todayTokens > 0
-                ? `${formatNumber(stats.todayTokens)} today`
-                : 'No usage today'}
-            </div>
-          </div>
-          <button className="btn btn-secondary" onClick={refresh} disabled={loading} style={{ padding: '4px 12px', fontSize: 12 }}>
-            {loading ? '...' : 'Refresh'}
-          </button>
-        </div>
-
-        {stats.hasData && stats.models.length > 0 && (
-          <div>
-            <div style={{
-              fontSize: 12,
-              color: 'var(--text-muted)',
-              marginBottom: 8,
-              textTransform: 'uppercase',
-              letterSpacing: 0.5
-            }}>
-              By Model
-            </div>
-            {stats.models.slice(0, 5).map(m => (
-              <div key={m.model} style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '8px 0',
-                borderBottom: '1px solid var(--border-color)'
-              }}>
-                <div>
-                  <div style={{ fontWeight: 500, fontSize: 13 }}>{m.model}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                    In: {formatNumber(m.input)} / Out: {formatNumber(m.output)}
-                  </div>
-                </div>
-                <div style={{ fontWeight: 600, color: 'var(--accent-pink)' }}>
-                  {formatNumber(m.total)}
-                </div>
-              </div>
-            ))}
-            {stats.models.length > 5 && (
-              <div style={{
-                fontSize: 12,
-                color: 'var(--text-muted)',
-                paddingTop: 8,
-                textAlign: 'center'
-              }}>
-                +{stats.models.length - 5} more models
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // Render inline content for OpenAI API
-  const renderOpenAIContent = () => {
-    const stats = getProviderStats('openai');
+  // Render inline content for API providers
+  const renderProviderContent = (provider: string) => {
+    const stats = getProviderStats(provider);
     if (!stats) return null;
 
     return (
@@ -362,7 +286,7 @@ export function Dashboard() {
           isExpanded={expandedProviders.anthropic}
           onToggle={() => toggleProvider('anthropic')}
         >
-          {renderAnthropicContent()}
+          {renderProviderContent('anthropic')}
         </ProviderCard>
       )}
 
@@ -374,7 +298,7 @@ export function Dashboard() {
           isExpanded={expandedProviders.openai}
           onToggle={() => toggleProvider('openai')}
         >
-          {renderOpenAIContent()}
+          {renderProviderContent('openai')}
         </ProviderCard>
       )}
 
