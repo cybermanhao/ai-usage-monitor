@@ -31,20 +31,6 @@ export function MiniMaxCard({ hasApiKey, onNavigateToSettings }: MiniMaxCardProp
     }
   }
 
-  async function handleRefresh() {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await fetchCodingPlanRemain();
-      setData(result);
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Not configured state
   if (!hasApiKey && !loading) {
     return (
       <div className="card">
@@ -80,7 +66,7 @@ export function MiniMaxCard({ hasApiKey, onNavigateToSettings }: MiniMaxCardProp
         <h3 style={{ margin: '0 0 16px 0' }}>MiniMax Coding Plan</h3>
         <div style={{ padding: '20px 0' }}>
           <div className="error" style={{ marginBottom: 12 }}>{error}</div>
-          <button className="btn btn-secondary" onClick={handleRefresh}>Retry</button>
+          <button className="btn btn-secondary" onClick={loadData}>Retry</button>
         </div>
       </div>
     );
@@ -99,7 +85,7 @@ export function MiniMaxCard({ hasApiKey, onNavigateToSettings }: MiniMaxCardProp
         <button
           className="btn btn-secondary"
           style={{ padding: '4px 12px', fontSize: 12 }}
-          onClick={handleRefresh}
+          onClick={loadData}
           disabled={loading}
         >
           {loading ? '...' : 'Refresh'}
